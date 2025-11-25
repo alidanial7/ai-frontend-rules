@@ -1,0 +1,34 @@
+---
+alwaysApply: true
+---
+
+# Components Folder Structure
+
+Mirror the proven structure established across our production frontends. Designers and engineers expect every repo to follow these conventions verbatim.
+
+## Naming & File Set
+
+- Every directory inside `components/` is PascalCase and matches the component name (e.g., `SampleCard`, `ModalShell`, `SelectableIconButton`).
+- Implementation files follow `[ComponentName].tsx`.
+- All types (props, helpers, enums) live in `[ComponentName].type.ts` and must start with `T` (e.g., `TSampleCardProps`).
+- Static configuration, enums, icon maps, etc. belong in `[ComponentName].const.ts` or `.const.tsx` depending on whether JSX is involved.
+- Add an `index.ts` barrel next to each component that re-exports both the default component and its types:
+
+```
+export { default as SampleCard } from "./SampleCard";
+export type * from "./SampleCard.type";
+```
+
+## Subcomponents & Families
+
+- When a component needs internal building blocks, create nested directories without underscores and keep the same naming convention (`ModalShell/Content/ModalShellContent.tsx`, `FormControls/TextField/FormControlsTextField.tsx`).
+- Domain-specific collections (like `FormControls/`) get their own folder with:
+  - A shared type file (`FormControls.type.ts`)
+  - Subdirectories for each variation (`FormControls/TextField`, `FormControls/TransferList`, …)
+  - An `index.ts` that exports every subcomponent plus shared types.
+- If a standalone variant deserves its own entry (e.g., `ConfirmModal` derived from `ModalShell`), place it beside the base component but keep the same rules.
+
+## Styles & Utilities
+
+- Prefer MUI `sx`/spacing props. Only create `.style.css` files when MUI cannot express the styling (e.g., highly specialized keyboard layouts).
+- Component-specific helpers should stay colocated (e.g., `utils/` inside the component folder) so they do not leak globally unless reused elsewhere.

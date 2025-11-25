@@ -1,0 +1,49 @@
+---
+alwaysApply: true
+---
+
+# Component Implementation Rules
+
+## File Layout
+
+- Follow a consistent import order:
+  1. External libraries (MUI first, then other vendors such as `@tabler/icons-react`).
+  2. React imports (`import type { JSX } from "react"` when only the type is needed).
+  3. Local files (const, types, sibling components).
+- Define the component with a named `function ComponentName(...)` and `export default ComponentName;` at the bottom.
+- Annotate the return type with `JSX.Element` (or a union like `JSX.Element | null`) for clarity.
+
+## Sections & Readability
+
+- Use comment dividers (`/* -------------------------------------------------------------------------- */`) sparingly to label non-trivial sections such as `Const`, `Hooks`, `Handlers`, or `Effects`. Only include the sections that exist—do not add empty dividers.
+- Keep configuration, derived values, and helper functions defined above the JSX block; they should be pure and deterministic.
+- Large logic blocks should be moved into local hooks/utilities inside the same directory so the render body stays declarative.
+
+## Slot Props & Composition
+
+- Deconstruct `slotProps` right after the component signature and thread them into the relevant MUI primitives. Always spread user-provided props last so they can override defaults:
+
+```tsx
+<Tooltip title={config.title} {...slotProps?.tooltip}>
+  <Fab
+    color={config.color}
+    sx={{ ...defaultSx, ...slotProps?.fab?.sx }}
+    {...slotProps?.fab}
+  >
+    {config.icon}
+  </Fab>
+</Tooltip>
+```
+
+- Prefer rendering multiple purpose-built MUI primitives instead of branching logic—e.g., render both desktop and mobile shells simultaneously and toggle via responsive `sx` rather than conditionally mounting components.
+
+## Hook Usage
+
+- Components in `src/components` are mostly presentational. If you need asynchronous logic, data fetching, or memoized computations, move that into a custom hook (e.g., `useComponentData`) that can live next to the component.
+- Keep local state minimal and scoped to UI concerns (open/closed booleans, selected tab index, etc.). Anything derived from props should use `useMemo` or be computed inline.
+- Effects should be rare; when necessary, isolate them in their own section after constants so that the JSX remains clean.
+
+## Styling
+
+- Use MUI props (`gap`, `p`, `sx`, responsive objects) instead of hard-coded pixel strings. If you must use custom CSS (rare cases like complex custom inputs), keep the stylesheet in the same directory and import it once at the top of the component.
+- Reuse theme tokens and spacing to ensure consistency with the rest of the app.

@@ -1,0 +1,48 @@
+---
+alwaysApply: true
+---
+
+# Components Authoring Guidelines
+
+Ground every new component on these shared patterns so work ports cleanly between projects.
+
+## API Design
+
+- Keep every component narrowly focused; if it starts doing more than one job, promote the extra behavior into its own component or subcomponent.
+- Accept `children` wherever the consumer is expected to render arbitrary content (modal bodies, toolbars, lists, overlays, etc.).
+- Expose customization solely through `slotProps`. Create nested objects that mirror the internal structure so consumers can reach the exact MUI primitive they need to tweak.
+- Enforce naming: all exported types begin with `T` and prop types end with `Props`.
+- Keep state minimal. Most components in `src/components` are stateless wrappers that receive callbacks (`onClick`, `onClose`, `onAdd`, …) instead of owning data.
+
+## Documentation & DX
+
+- Every public component starts with a JSDoc block describing purpose, props, and examples; be explicit about the supported slotProps and expected usage.
+- Use meaningful examples that mirror production usage (slotProps, responsive behavior, etc.).
+- Default-export the component and re-export through the local `index.ts` barrel so consumers can import from `components`.
+
+## MUI-First Implementation
+
+- Always build UI from MUI primitives (`Stack`, `Tooltip`, `Dialog`, `Drawer`, etc.) and lean on their props (`gap`, responsive `sx`, etc.)—raw HTML or `px` values are last resort.
+- Keep reusable configs/constants outside the render body (e.g., button icon maps, typography presets, status-color maps).
+- When responsive behavior differs across breakpoints (desktop dialog vs. mobile drawer), render both primitives and toggle their visibility via responsive `sx` rather than creating ad-hoc wrappers.
+
+## slotProps Example
+
+```ts
+export type TModalProps = {
+  open: boolean;
+  children: ReactNode;
+  actions?: TModalAction[];
+  onClose: () => void;
+  slotProps?: {
+    dialog?: {
+      root?: DialogProps;
+      content?: Partial<TModalContentProps>;
+    };
+    drawer?: {
+      root?: DrawerProps;
+      content?: Partial<TModalContentProps>;
+    };
+  };
+};
+```

@@ -1,3 +1,41 @@
 ---
 alwaysApply: true
 ---
+
+# Components Overview
+
+Use this structure as the canonical baseline for every project that consumes these shared rules. It reflects a battle-tested setup used across multiple production apps.
+
+- Each component lives in its own PascalCase directory under `components/`.
+- The directory contains the implementation (`Component.tsx`), dedicated types (`Component.type.ts`), optional constants (`Component.const.ts|tsx`), and a barrel (`index.ts`) that re-exports the default component plus its types.
+- Keep configuration objects, icon maps, etc. outside the main JSX by moving them into `.const.ts(x)` files.
+- Use `slotProps` to expose every touchpoint that consumers may want to customize.
+- Prefer composition and grouped exports for domain-specific families.
+
+## Sample Layouts
+
+```
+SampleComponent/
+├─ SampleComponent.tsx          // component entry point
+├─ SampleComponent.type.ts      // props & helpers (prefixed with T)
+├─ SampleComponent.const.tsx    // icon maps / static data
+└─ index.ts                     // re-export default + types
+
+ModalShell/
+├─ ModalShell.tsx
+├─ ModalShell.type.ts
+├─ Content/
+│  ├─ ModalShellContent.tsx     // nested component follows same naming rule
+│  └─ ModalShellContent.type.ts
+└─ index.ts
+
+FormControls/
+├─ FormControls.type.ts         // shared form-control props
+├─ TextField/
+│  ├─ FormControlsTextField.tsx
+│  └─ FormControlsTextField.type.ts
+├─ TransferList/
+│  ├─ FormControlsTransferList.tsx
+│  └─ FormControlsTransferList.type.ts
+└─ index.ts                     // exports every subcomponent
+```
